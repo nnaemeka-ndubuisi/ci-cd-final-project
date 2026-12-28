@@ -90,7 +90,7 @@ spec:
                 - name: ci-cd-app
                   image: $(params.IMAGE)
                   ports:
-                    - containerPort: 5000
+                    - containerPort: 8000
         ---
         apiVersion: v1
         kind: Service
@@ -101,5 +101,5 @@ spec:
             app: ci-cd-app
           ports:
             - port: 80
-              targetPort: 5000
+              targetPort: 8000
         EOF
