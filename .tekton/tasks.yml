@@ -49,9 +49,12 @@ spec:
       image: quay.io/buildah/stable:v1.35.0
       workingDir: $(workspaces.source.path)
       securityContext:
-        privileged: true
+        capabilities:
+          add:
+            - SETFCAP
       script: |
         #!/bin/sh
+        export STORAGE_DRIVER=vfs
         buildah bud -t $(params.IMAGE) .
         buildah push $(params.IMAGE) docker://$(params.IMAGE)
 ---
