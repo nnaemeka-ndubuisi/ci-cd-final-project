@@ -1,0 +1,68 @@
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: ci-cd-pipeline
+spec:
+  workspaces:
+    - name: shared-workspace
+  params:
+    - name: REPO_URL
+      type: string
+    - name: IMAGE
+      type: string
+
+  tasks:
+    - name: clone
+      taskRef:
+        kind: ClusterTask
+        name: git-clone
+      workspaces:
+        - name: output
+          workspace: shared-workspace
+      params:
+        - name: url
+          value: $(params.REPO_URL)
+
+    - name: lint
+      taskRef:
+        kind: Task
+        name: lint-task
+      runAfter:
+        - clone
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+
+    - name: test
+      taskRef:
+        kind: Task
+        name: test-task
+      runAfter:
+        - clone
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+
+    - name: build
+      taskRef:
+        kind: Task
+        name: build-image-task
+      runAfter:
+        - lint
+        - test
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+      params:
+        - name: IMAGE
+          value: $(params.IMAGE)
+
+    - name: deploy
+      taskRef:
+        kind: Task
+        name: deploy-task
+      runAfter:
+        - build
+      params:
+        - name: IMAGE
+          value: $(params.IMAGE)
