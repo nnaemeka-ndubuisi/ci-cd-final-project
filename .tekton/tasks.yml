@@ -103,3 +103,37 @@ spec:
             - port: 80
               targetPort: 8000
         EOF
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup
+spec:
+  workspaces:
+    - name: source
+  steps:
+    - name: clean
+      image: alpine:3.18
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/sh
+        rm -rf /workspace/output/* 2>/dev/null || true
+        echo "Workspace cleaned"
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: nose
+spec:
+  workspaces:
+    - name: source
+  steps:
+    - name: nosetests
+      image: python:3.9-slim
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/sh
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        nosetests -v --with-spec --spec-color --with-coverage --cover-package=service
