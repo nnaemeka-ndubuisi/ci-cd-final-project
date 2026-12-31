@@ -23,22 +23,32 @@ spec:
         - name: url
           value: $(params.REPO_URL)
 
-    - name: lint
+    - name: cleanup
       taskRef:
         kind: Task
-        name: lint-task
+        name: cleanup
       runAfter:
         - clone
       workspaces:
         - name: source
           workspace: shared-workspace
 
-    - name: test
+    - name: lint
       taskRef:
         kind: Task
-        name: test-task
+        name: lint-task
       runAfter:
-        - clone
+        - cleanup
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+
+    - name: nose
+      taskRef:
+        kind: Task
+        name: nose
+      runAfter:
+        - cleanup
       workspaces:
         - name: source
           workspace: shared-workspace
@@ -49,7 +59,7 @@ spec:
         name: build-image-task
       runAfter:
         - lint
-        - test
+        - nose
       workspaces:
         - name: source
           workspace: shared-workspace
